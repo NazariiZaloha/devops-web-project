@@ -1,6 +1,5 @@
 import os
 import time
-
 import psycopg2
 from flask import Flask
 
@@ -22,7 +21,6 @@ def check_database():
         except psycopg2.OperationalError:
             print(f"Database connection attempt {attempt + 1}/10 failed")
             time.sleep(3)
-
     return False
 
 
@@ -34,13 +32,15 @@ def home():
         <p>Flask application is running!</p>
         <p>Database connection: OK</p>
         """
-
     return "Database connection: FAILED", 503
 
 
 @app.route("/health")
 def health():
-    return {"status": "healthy"}, 200
+    return {
+        "status": "healthy",
+        "version": "1.0.2"
+    }, 200
 
 
 if __name__ == "__main__":

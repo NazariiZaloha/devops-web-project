@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from app.app import app
 
 
@@ -6,11 +8,17 @@ def test_health_endpoint():
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json == {"status": "healthy"}
+    assert response.json == {
+        "status": "healthy",
+        "version": "1.0.2"
+    }
 
 
-def test_home_endpoint():
+@patch("app.app.check_database", return_value=True)
+def test_home_endpoint(mock_check_database):
     client = app.test_client()
     response = client.get("/")
 
-    assert response.status_code in [200, 503]
+    assert response.status_code == 200
+    assert b"DevOps Web Application" in response.data
+    mock_check_database.assert_called_once()
